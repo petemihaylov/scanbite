@@ -38,15 +38,62 @@ struct ResultView: View {
                     }
                 }
 
-                // All ingredients section
+                // All ingredients section - Clean list
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     Text("All Ingredients (\(result.ingredients.count))")
                         .font(AppFonts.title2)
                         .foregroundColor(AppColors.primaryText)
                         .padding(.horizontal)
 
+                    VStack(spacing: AppSpacing.xs) {
+                        ForEach(result.ingredients) { ingredient in
+                            HStack(alignment: .top, spacing: AppSpacing.sm) {
+                                Text("\(ingredient.position + 1).")
+                                    .font(AppFonts.caption)
+                                    .foregroundColor(AppColors.secondaryText)
+                                    .frame(width: 30, alignment: .trailing)
+
+                                HStack(spacing: AppSpacing.xs) {
+                                    Circle()
+                                        .fill(colorForIngredient(ingredient))
+                                        .frame(width: 8, height: 8)
+
+                                    Text(ingredient.name)
+                                        .font(AppFonts.body)
+                                        .foregroundColor(AppColors.primaryText)
+                                }
+
+                                Spacer()
+
+                                // Show matched allergen tag
+                                if let match = result.matches.first(where: { $0.ingredient.id == ingredient.id }) {
+                                    Text(match.wordGroup.name)
+                                        .font(AppFonts.caption2)
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, AppSpacing.sm)
+                                        .padding(.vertical, 4)
+                                        .background(colorForIngredient(ingredient))
+                                        .cornerRadius(AppCornerRadius.small)
+                                }
+                            }
+                            .padding(.vertical, AppSpacing.xs)
+                            .padding(.horizontal)
+                        }
+                    }
+                    .background(AppColors.secondaryBackground)
+                    .cornerRadius(AppCornerRadius.medium)
+                    .padding(.horizontal)
+                }
+
+                // Raw text (collapsible)
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Raw Text")
+                        .font(AppFonts.headline)
+                        .foregroundColor(AppColors.secondaryText)
+                        .padding(.horizontal)
+
                     Text(result.rawText)
-                        .font(AppFonts.body)
+                        .font(AppFonts.caption)
                         .foregroundColor(AppColors.secondaryText)
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,6 +128,18 @@ struct ResultView: View {
         }
 
         return groups
+    }
+
+    private func colorForIngredient(_ ingredient: Ingredient) -> Color {
+        let match = result.matches.first { $0.ingredient.id == ingredient.id }
+        switch match?.severity {
+        case .unsafe:
+            return AppColors.danger
+        case .warning:
+            return AppColors.warning
+        default:
+            return AppColors.success
+        }
     }
 }
 
