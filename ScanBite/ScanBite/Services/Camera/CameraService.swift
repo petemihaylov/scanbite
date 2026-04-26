@@ -2,8 +2,16 @@ import AVFoundation
 import UIKit
 import Observation
 
+protocol CameraServiceProtocol {
+    func requestPermission() async -> Bool
+    func startSession() throws
+    func stopSession()
+    func capturePhoto() async throws -> UIImage
+    var captureSession: AVCaptureSession? { get }
+}
+
 @Observable
-final class CameraService: NSObject {
+final class CameraService: NSObject, CameraServiceProtocol {
     var isAuthorized: Bool = false
     private(set) var captureSession: AVCaptureSession?
     private var photoOutput: AVCapturePhotoOutput?
