@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Gluten",
+    "keywords": {
+      "en": ["wheat", "barley", "rye", "spelt", "kamut", "triticale", "wheat flour", "wheat starch", "wheat protein", "vital wheat gluten", "barley malt", "malt extract", "malt syrup", "malt flavoring"],
+      "nl": ["tarwe", "gerst", "rogge", "spelt", "tarwebloem", "tarwezetmeel", "tarwe-eiwit", "gerstemout", "moutextract"],
+      "de": ["weizen", "gerste", "roggen", "dinkel", "weizenmehl", "weizenstärke", "weizenprotein", "gerstenmalz", "malzextrakt"]
+    },
+    "severity": "unsafe"
+  },
+  {
+    "name": "Lactose/Dairy",
+    "keywords": {
+      "en": ["milk", "cream", "butter", "cheese", "yogurt", "lactose", "whey", "casein", "caseinate", "curds", "ghee", "milk powder", "milk solids", "milk protein", "dairy"],
+      "nl": ["melk", "room", "boter", "kaas", "yoghurt", "lactose", "wei", "caseïne", "wrongel", "melkpoeder", "melkeiwit", "zuivel"],
+      "de": ["milch", "sahne", "butter", "käse", "joghurt", "laktose", "molke", "kasein", "quark", "milchpulver", "milchprotein", "molkerei"]
+    },
+    "severity": "warning"
+  },
+  {
+    "name": "Nuts",
+    "keywords": {
+      "en": ["peanuts", "peanut", "almonds", "almond", "cashews", "cashew", "walnuts", "walnut", "pecans", "pecan", "hazelnuts", "hazelnut", "pistachios", "pistachio", "macadamia", "brazil nuts", "peanut butter", "peanut oil", "nut oil", "tree nuts"],
+      "nl": ["pinda", "pindas", "amandel", "amandelen", "cashew", "cashewnoten", "walnoot", "walnoten", "pecannoot", "hazelnoot", "hazelnoten", "pistache", "macadamia", "paranoot", "pindakaas", "pindaolie", "notenolie"],
+      "de": ["erdnuss", "erdnüsse", "mandel", "mandeln", "cashew", "cashewnuss", "walnuss", "walnüsse", "pekannuss", "haselnuss", "haselnüsse", "pistazie", "macadamia", "paranuss", "erdnussbutter", "erdnussöl", "nussöl"]
+    },
+    "severity": "unsafe"
+  },
+  {
+    "name": "Eggs",
+    "keywords": {
+      "en": ["egg", "eggs", "egg white", "egg yolk", "albumen", "egg powder", "egg protein", "mayonnaise", "meringue"],
+      "nl": ["ei", "eieren", "eiwit", "eigeel", "albumine", "eipoeder", "ei-eiwit", "mayonaise", "schuim"],
+      "de": ["ei", "eier", "eiweiß", "eigelb", "albumin", "eipulver", "eiprotein", "mayonnaise", "baiser"]
+    },
+    "severity": "warning"
+  },
+  {
+    "name": "Soy",
+    "keywords": {
+      "en": ["soy", "soya", "soybean", "soybeans", "soy protein", "soy lecithin", "tofu", "tempeh", "miso", "edamame", "soy sauce", "soy oil", "textured vegetable protein", "TVP"],
+      "nl": ["soja", "sojaboon", "sojabonen", "soja-eiwit", "sojalecithine", "tofu", "tempeh", "miso", "edamame", "sojasaus", "sojaolie"],
+      "de": ["soja", "sojabohne", "sojabohnen", "sojaprotein", "sojalecithin", "tofu", "tempeh", "miso", "edamame", "sojasoße", "sojaöl"]
+    },
+    "severity": "warning"
+  },
+  {
+    "name": "Fish",
+    "keywords": {
+      "en": ["fish", "anchovy", "anchovies", "tuna", "salmon", "cod", "fish sauce", "fish oil", "fish protein", "seafood"],
+      "nl": ["vis", "ansjovis", "tonijn", "zalm", "kabeljauw", "vissaus", "visolie", "vis-eiwit", "zeevruchten"],
+      "de": ["fisch", "sardelle", "anchovis", "thunfisch", "lachs", "kabeljau", "fischsauce", "fischöl", "fischprotein", "meeresfrüchte"]
+    },
+    "severity": "unsafe"
+  },
+  {
+    "name": "Shellfish",
+    "keywords": {
+      "en": ["shrimp", "prawn", "crab", "lobster", "crayfish", "shellfish", "oyster", "clam", "mussel", "scallop", "crustacean"],
+      "nl": ["garnaal", "garnalen", "krab", "kreeft", "rivierkreeft", "schelpdier", "oester", "mossel", "sint-jakobsschelp", "schaaldier"],
+      "de": ["garnele", "krabbe", "hummer", "flusskrebs", "schalentier", "auster", "muschel", "jakobsmuschel", "krebstier"]
+    },
+    "severity": "unsafe"
+  },
+  {
+    "name": "Sesame",
+    "keywords": {
+      "en": ["sesame", "sesame seeds", "sesame oil", "tahini", "sesamol"],
+      "nl": ["sesam", "sesamzaad", "sesamolie", "tahini"],
+      "de": ["sesam", "sesamsamen", "sesamöl", "tahini"]
+    },
+    "severity": "warning"
+  },
+  {
+    "name": "Animal-Derived (Non-Vegan)",
+    "keywords": {
+      "en": ["gelatin", "gelatine", "honey", "beeswax", "carmine", "cochineal", "shellac", "casein", "whey", "albumin", "rennet", "lard", "tallow", "suet", "isinglass", "E120", "E441", "E542", "E901", "E904", "E910", "E920", "E966", "E1105"],
+      "nl": ["gelatine", "honing", "bijenwas", "karmijn", "cochenille", "schellak", "caseïne", "wei", "albumine", "stremsel", "reuzel", "talg", "vislijm", "E120", "E441", "E542", "E901", "E904", "E910", "E920", "E966", "E1105"],
+      "de": ["gelatine", "honig", "bienenwachs", "karmin", "cochenille", "schellack", "kasein", "molke", "albumin", "lab", "schmalz", "talg", "hausenblase", "E120", "E441", "E542", "E901", "E904", "E910", "E920", "E966", "E1105"]
+    },
+    "severity": "warning"
+  }
+]
