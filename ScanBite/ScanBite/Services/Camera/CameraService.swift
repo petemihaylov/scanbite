@@ -7,6 +7,9 @@ protocol CameraServiceProtocol {
     func startSession() throws
     func stopSession()
     func capturePhoto() async throws -> UIImage
+    func getLatestFrame() -> UIImage?
+    func startVideoFrameCapture(onFrame: @escaping (UIImage) -> Void)
+    func stopVideoFrameCapture()
     var captureSession: AVCaptureSession? { get }
 }
 
@@ -15,7 +18,12 @@ final class CameraService: NSObject, CameraServiceProtocol {
     var isAuthorized: Bool = false
     private(set) var captureSession: AVCaptureSession?
     private var photoOutput: AVCapturePhotoOutput?
+    private var videoOutput: AVCaptureVideoDataOutput?
     private var photoContinuation: CheckedContinuation<UIImage, Error>?
+
+    // Video frame capture
+    private var latestFrame: UIImage?
+    private var frameHandler: ((UIImage) -> Void)?
 
     override init() {
         super.init()
@@ -44,7 +52,7 @@ final class CameraService: NSObject, CameraServiceProtocol {
         }
 
         let session = AVCaptureSession()
-        session.sessionPreset = .photo
+        session.sessionPreset = .high
 
         guard let videoDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let videoInput = try? AVCaptureDeviceInput(device: videoDevice),
@@ -54,13 +62,27 @@ final class CameraService: NSObject, CameraServiceProtocol {
 
         session.addInput(videoInput)
 
-        let photoOutput = AVCapturePhotoOutput()
-        guard session.canAddOutput(photoOutput) else {
+        // Setup video output for frame capture (silent)
+        let videoOutput = AVCaptureVideoDataOutput()
+        videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        videoOutput.alwaysDiscardsLateVideoFrames = true
+
+        let videoQueue = DispatchQueue(label: "com.scanbite.videoQueue")
+        videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
+
+        guard session.canAddOutput(videoOutput) else {
             throw CameraError.sessionSetupFailed
         }
 
-        session.addOutput(photoOutput)
-        self.photoOutput = photoOutput
+        session.addOutput(videoOutput)
+        self.videoOutput = videoOutput
+
+        // Keep photo output for manual capture if needed
+        let photoOutput = AVCapturePhotoOutput()
+        if session.canAddOutput(photoOutput) {
+            session.addOutput(photoOutput)
+            self.photoOutput = photoOutput
+        }
 
         DispatchQueue.global(qos: .userInitiated).async {
             session.startRunning()
@@ -72,9 +94,16 @@ final class CameraService: NSObject, CameraServiceProtocol {
     func stopSession() {
         captureSession?.stopRunning()
         captureSession = nil
+        stopVideoFrameCapture()
     }
 
     func capturePhoto() async throws -> UIImage {
+        // For backwards compatibility - return latest frame
+        if let frame = latestFrame {
+            return frame
+        }
+
+        // Fallback to photo capture if needed
         guard let photoOutput = photoOutput else {
             throw CameraError.captureFailed
         }
@@ -85,6 +114,19 @@ final class CameraService: NSObject, CameraServiceProtocol {
             let settings = AVCapturePhotoSettings()
             photoOutput.capturePhoto(with: settings, delegate: self)
         }
+    }
+
+    func getLatestFrame() -> UIImage? {
+        return latestFrame
+    }
+
+    func startVideoFrameCapture(onFrame: @escaping (UIImage) -> Void) {
+        self.frameHandler = onFrame
+    }
+
+    func stopVideoFrameCapture() {
+        self.frameHandler = nil
+        self.latestFrame = nil
     }
 }
 
@@ -105,5 +147,26 @@ extension CameraService: AVCapturePhotoCaptureDelegate {
 
         photoContinuation?.resume(returning: image)
         photoContinuation = nil
+    }
+}
+
+extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+
+        let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
+        let context = CIContext()
+
+        guard let cgImage = context.createCGImage(ciImage, from: ciImage.extent) else { return }
+
+        let image = UIImage(cgImage: cgImage)
+
+        // Store latest frame
+        self.latestFrame = image
+
+        // Call frame handler if set
+        DispatchQueue.main.async { [weak self] in
+            self?.frameHandler?(image)
+        }
     }
 }

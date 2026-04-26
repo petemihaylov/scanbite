@@ -89,4 +89,16 @@ final class MockCameraService: CameraServiceProtocol {
     func capturePhoto() async throws -> UIImage {
         return UIImage()
     }
+
+    func getLatestFrame() -> UIImage? {
+        return UIImage()
+    }
+
+    func startVideoFrameCapture(onFrame: @escaping (UIImage) -> Void) {
+        // Mock implementation
+    }
+
+    func stopVideoFrameCapture() {
+        // Mock implementation
+    }
 }

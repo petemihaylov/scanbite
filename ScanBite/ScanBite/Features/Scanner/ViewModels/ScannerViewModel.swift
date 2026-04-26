@@ -20,6 +20,8 @@ final class ScannerViewModel {
     private let resultBuilder: ScanResultBuilder
     private let activeWordGroups: [WordGroup]
     private var scanningTask: Task<Void, Never>?
+    private var frameCount: Int = 0
+    private var isProcessing: Bool = false
 
     enum ScanState: Equatable {
         case idle
@@ -82,11 +84,12 @@ final class ScannerViewModel {
     func startRealtimeScanning() {
         guard !isScanning else { return }
         isScanning = true
+        frameCount = 0
 
-        scanningTask = Task {
-            while !Task.isCancelled && isScanning {
-                await performSingleScan()
-                try? await Task.sleep(nanoseconds: 2_000_000_000) // 2 seconds between scans
+        // Start video frame capture - process every 60th frame (~2 seconds at 30fps)
+        cameraService.startVideoFrameCapture { [weak self] frame in
+            Task { @MainActor in
+                await self?.handleVideoFrame(frame)
             }
         }
     }
@@ -96,15 +99,29 @@ final class ScannerViewModel {
         isScanning = false
         scanningTask?.cancel()
         scanningTask = nil
+        cameraService.stopVideoFrameCapture()
+        frameCount = 0
+        isProcessing = false
     }
 
     @MainActor
-    private func performSingleScan() async {
+    private func handleVideoFrame(_ image: UIImage) async {
+        guard isScanning else { return }
+
+        frameCount += 1
+
+        // Process every 60th frame (~2 seconds at 30fps) and only if not already processing
+        guard frameCount % 60 == 0, !isProcessing else { return }
+
+        isProcessing = true
+
         do {
-            let image = try await cameraService.capturePhoto()
             let rawText = try await ocrService.recognizeText(from: image)
 
-            guard !rawText.isEmpty else { return }
+            guard !rawText.isEmpty else {
+                isProcessing = false
+                return
+            }
 
             rawDetectedText = rawText
             let ingredients = parser.parse(text: rawText)
@@ -115,6 +132,8 @@ final class ScannerViewModel {
         } catch {
             // Silently continue scanning on errors
         }
+
+        isProcessing = false
     }
 
     @MainActor
