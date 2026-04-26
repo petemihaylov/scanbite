@@ -11,7 +11,15 @@ import SwiftUI
 struct ScanBiteApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ScannerView(
+                viewModel: ScannerViewModel(
+                    cameraService: CameraService(),
+                    ocrService: VisionOCRService(),
+                    parser: IngredientParser(),
+                    resultBuilder: ScanResultBuilder(),
+                    activeWordGroups: BuiltInWordGroups.all
+                )
+            )
         }
     }
 }
