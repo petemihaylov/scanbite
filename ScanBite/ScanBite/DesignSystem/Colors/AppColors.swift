@@ -1,4 +1,3 @@
-// ScanBite/ScanBite/DesignSystem/Colors/AppColors.swift
 import SwiftUI
 
 struct AppColors {

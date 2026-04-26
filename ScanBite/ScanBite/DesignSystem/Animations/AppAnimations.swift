@@ -1,4 +1,3 @@
-// ScanBite/ScanBite/DesignSystem/Animations/AppAnimations.swift
 import SwiftUI
 
 struct AppAnimations {
