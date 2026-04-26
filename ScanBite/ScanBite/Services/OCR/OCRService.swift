@@ -39,9 +39,8 @@ final class VisionOCRService: OCRServiceProtocol {
             request.recognitionLanguages = ["en-US"]
             request.usesLanguageCorrection = true
 
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-
             DispatchQueue.global(qos: .userInitiated).async {
+                let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
                 do {
                     try handler.perform([request])
                 } catch {
