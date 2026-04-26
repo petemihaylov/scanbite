@@ -30,14 +30,19 @@ struct ScannerView: View {
                                 .foregroundColor(.white)
 
                             ForEach(viewModel.detectedIngredients.prefix(5)) { ingredient in
-                                HStack {
+                                HStack(spacing: AppSpacing.sm) {
                                     Circle()
                                         .fill(colorForIngredient(ingredient))
                                         .frame(width: 8, height: 8)
 
-                                    Text(ingredient.name)
-                                        .font(AppFonts.body)
-                                        .foregroundColor(.white)
+                                    // Highlight matched keyword in ingredient name
+                                    if let match = viewModel.detectedMatches.first(where: { $0.ingredient.id == ingredient.id }) {
+                                        highlightedText(for: ingredient.name, keyword: match.matchedKeyword, color: colorForIngredient(ingredient))
+                                    } else {
+                                        Text(ingredient.name)
+                                            .font(AppFonts.body)
+                                            .foregroundColor(.white)
+                                    }
                                 }
                             }
 
@@ -127,6 +132,12 @@ struct ScannerView: View {
             .task {
                 await viewModel.startCamera()
             }
+            .onAppear {
+                // Resume scanning when returning from result view
+                if !viewModel.isScanning && viewModel.cameraService.captureSession != nil {
+                    viewModel.startRealtimeScanning()
+                }
+            }
             .onChange(of: viewModel.scanState) { oldValue, newValue in
                 if case .completed = newValue {
                     navigateToResult = true
@@ -137,7 +148,6 @@ struct ScannerView: View {
                     ResultView(result: result) {
                         navigateToResult = false
                         viewModel.reset()
-                        viewModel.startRealtimeScanning()
                     }
                 }
             }
@@ -159,6 +169,36 @@ struct ScannerView: View {
             return AppColors.warning
         default:
             return AppColors.success
+        }
+    }
+
+    private func highlightedText(for text: String, keyword: String, color: Color) -> Text {
+        let lowercasedText = text.lowercased()
+        let lowercasedKeyword = keyword.lowercased()
+
+        if let range = lowercasedText.range(of: lowercasedKeyword) {
+            let startIndex = text.index(text.startIndex, offsetBy: lowercasedText.distance(from: lowercasedText.startIndex, to: range.lowerBound))
+            let endIndex = text.index(text.startIndex, offsetBy: lowercasedText.distance(from: lowercasedText.startIndex, to: range.upperBound))
+
+            let before = String(text[text.startIndex..<startIndex])
+            let matched = String(text[startIndex..<endIndex])
+            let after = String(text[endIndex...])
+
+            return Text(before)
+                .foregroundColor(.white)
+                .font(AppFonts.body)
+            + Text(matched)
+                .foregroundColor(color)
+                .font(AppFonts.body)
+                .bold()
+                .underline()
+            + Text(after)
+                .foregroundColor(.white)
+                .font(AppFonts.body)
+        } else {
+            return Text(text)
+                .foregroundColor(.white)
+                .font(AppFonts.body)
         }
     }
 }
